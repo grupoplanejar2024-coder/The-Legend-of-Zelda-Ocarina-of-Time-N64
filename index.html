@@ -3,103 +3,223 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>The Legend of Zelda — Launcher</title>
+  <title>The Legend of Zelda: Ocarina of Time — N64 | Kubo 3D</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #121212;
+      --panel: #1b1b1b;
+      --text: #f5f5f5;
+      --muted: #b5b5b5;
+      --accent: #2ea043;
+      --accent-hover: #3fb950;
+      --border: #2c2c2c;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
     body {
-      min-height: 100dvh;
-      background: #0b0d12;
-      color: #f3f5f8;
-      font-family: system-ui, -apple-system, sans-serif;
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
       display: grid;
       place-items: center;
       padding: 16px;
     }
+
     .card {
-      width: min(100%, 920px);
-      background: #141821;
-      border: 1px solid rgba(255,255,255,.08);
-      border-radius: 16px;
-      padding: 16px;
-      display: grid;
-      gap: 14px;
+      width: min(960px, 100%);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
     }
-    .top {
+
+    .cover-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: #000 url("Capa Zelda N64.jpg") center / contain no-repeat;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .cover-overlay {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      background: rgba(18, 18, 18, 0.86);
+      backdrop-filter: blur(6px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 22px;
+      text-align: center;
+    }
+
+    .badges {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-      justify-content: space-between;
+      gap: 8px;
+      justify-content: center;
     }
-    .controls { display: flex; gap: 8px; flex-wrap: wrap; }
-    button, label.btn {
-      background: #1f2636;
-      color: #fff;
-      border: 1px solid rgba(255,255,255,.14);
-      border-radius: 10px;
-      padding: 9px 14px;
-      font-size: 14px;
+
+    .badge {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #262626;
+      color: #e6edf3;
+      border: 1px solid #3a3a3a;
+    }
+
+    .title {
+      margin: 0;
+      font-size: clamp(18px, 2.8vw, 26px);
+    }
+
+    .btn-play {
       cursor: pointer;
+      border: 0;
+      border-radius: 10px;
+      padding: 13px 28px;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      color: #fff;
+      background: var(--accent);
+      transition: background 0.15s ease, transform 0.15s ease;
     }
-    label.btn input { display: none; }
-    #game-wrap {
+
+    .btn-play:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    .status {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+      max-width: 68ch;
+    }
+
+    .game-wrap {
+      display: none;
       width: 100%;
       aspect-ratio: 4 / 3;
       background: #000;
-      border-radius: 12px;
-      overflow: hidden;
     }
-    #game { width: 100%; height: 100%; }
+
+    .game-wrap.active {
+      display: block;
+    }
+
+    #game {
+      width: 100%;
+      height: 100%;
+    }
+
+    .footer-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .footer-bar a {
+      color: #79c0ff;
+      text-decoration: none;
+    }
+
+    .footer-bar a:hover {
+      text-decoration: underline;
+    }
   </style>
 </head>
 <body>
   <main class="card">
-    <div class="top">
-      <h1>The Legend of Zelda (N64)</h1>
-      <div class="controls">
-        <label class="btn">
-          Carregar ROM (.z64/.n64)
-          <input id="romInput" type="file" accept=".z64,.n64,.v64,.zip" />
-        </label>
-        <button id="btnUrl" type="button">Usar URL local</button>
+    <section class="cover-stage" id="coverStage">
+      <div class="cover-overlay">
+        <div class="badges">
+          <span class="badge">NINTENDO 64</span>
+          <span class="badge">CORE: N64</span>
+          <span class="badge">RELEASE v1.0</span>
+        </div>
+        <h1 class="title">The Legend of Zelda: Ocarina of Time</h1>
+        <button class="btn-play" id="btnPlay" type="button">JOGAR AGORA</button>
+        <p class="status" id="statusMsg">
+          Pronto para iniciar. Se o download direto da release do GitHub falhar por CORS, usa o plano B (Netlify).
+        </p>
       </div>
-    </div>
-    <div id="game-wrap">
+    </section>
+
+    <section class="game-wrap" id="gameWrap">
       <div id="game"></div>
-    </div>
+    </section>
+
+    <footer class="footer-bar">
+      <span>Kubo 3D · EmulatorJS</span>
+      <a
+        href="https://github.com/grupoplanejar2024-coder/The-Legend-of-Zelda-Ocarina-of-Time-N64/releases/tag/v1.0"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Ver ROM na Release v1.0
+      </a>
+    </footer>
   </main>
 
   <script>
+    const ROM_URL =
+      "https://github.com/grupoplanejar2024-coder/The-Legend-of-Zelda-Ocarina-of-Time-N64/releases/download/v1.0/Legend.of.Zelda.The.-.Ocarina.of.Time.U.V1.2.v64";
+
+    const btnPlay = document.getElementById("btnPlay");
+    const coverStage = document.getElementById("coverStage");
+    const gameWrap = document.getElementById("gameWrap");
+    const statusMsg = document.getElementById("statusMsg");
+
     let started = false;
 
-    function startEmulator(romUrl) {
-      if (started) {
-        location.reload();
-        return;
-      }
+    btnPlay.addEventListener("click", () => {
+      if (started) return;
       started = true;
 
-      window.EJS_player = '#game';
-      window.EJS_core = 'n64';
-      window.EJS_gameName = 'The Legend of Zelda - Ocarina of Time';
-      window.EJS_pathtodata = 'https://cdn.emulatorjs.org/stable/data/';
-      window.EJS_gameUrl = romUrl;
+      statusMsg.textContent = "A carregar o EmulatorJS e a ROM (32 MB)...";
+      coverStage.style.display = "none";
+      gameWrap.classList.add("active");
+
+      window.EJS_player = "#game";
+      window.EJS_core = "n64";
+      window.EJS_gameName = "The Legend of Zelda - Ocarina of Time";
+      window.EJS_pathtodata = "https://cdn.emulatorjs.org/stable/data/";
+      window.EJS_gameUrl = ROM_URL;
       window.EJS_startOnLoaded = true;
 
-      const script = document.createElement('script');
-      script.src = 'https://cdn.emulatorjs.org/stable/data/loader.js';
-      document.body.appendChild(script);
-    }
-
-    document.getElementById('romInput').addEventListener('change', (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      startEmulator(URL.createObjectURL(file));
-    });
-
-    document.getElementById('btnUrl').addEventListener('click', () => {
-      // Ajuste para o caminho real da sua ROM hospedada
-      startEmulator('./roms/zelda-oot.z64');
+      const loader = document.createElement("script");
+      loader.src = "https://cdn.emulatorjs.org/stable/data/loader.js";
+      loader.onerror = () => {
+        started = false;
+        gameWrap.classList.remove("active");
+        coverStage.style.display = "flex";
+        statusMsg.textContent =
+          "Erro ao carregar o EmulatorJS ou a ROM (possível bloqueio CORS na release do GitHub).";
+      };
+      document.body.appendChild(loader);
     });
   </script>
 </body>
