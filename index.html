@@ -87,7 +87,6 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      /* Enquadramento ajustado para destacar a frente da capa japonesa */
       object-position: 72% 52%;
       transform: scale(1.22);
       transform-origin: 72% 52%;
@@ -174,16 +173,21 @@
     #boot-overlay {
       position: absolute;
       inset: 0;
-      display: grid;
-      place-items: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       padding: 24px;
       text-align: center;
       background: #000;
       color: var(--muted);
-      font-size: 0.92rem;
+      font-size: 0.95rem;
       line-height: 1.5;
       pointer-events: none;
       z-index: 2;
+    }
+
+    #boot-overlay > div {
+      max-width: 520px;
     }
 
     #boot-overlay.hidden {
@@ -222,12 +226,13 @@
   </main>
 
   <section id="emulator-wrap" aria-label="Emulador">
-    <div id="boot-overlay">A preparar o núcleo N64...</div>
+    <div id="boot-overlay"><div>A preparar o núcleo N64...</div></div>
     <div id="game"></div>
   </section>
 
   <script>
-    const ROM_URL = "./Ocarina_of_Time_Europe.z64.xz";
+    // Substitua o ficheiro .xz no repositório por oot.z64 (ou ajuste para o nome/extensão real)
+    const ROM_URL = "./oot.z64";
 
     const coverCard = document.getElementById("coverCard");
     const playBtn = document.getElementById("playBtn");
@@ -235,6 +240,7 @@
     const launcherEl = document.getElementById("launcher");
     const emulatorWrap = document.getElementById("emulator-wrap");
     const bootOverlay = document.getElementById("boot-overlay");
+    const bootText = bootOverlay.firstElementChild;
 
     function updateTilt(clientX, clientY) {
       const rect = coverCard.getBoundingClientRect();
@@ -290,6 +296,7 @@
     }
 
     let starting = false;
+    let bootTimeout = null;
 
     async function startGame() {
       if (starting) return;
@@ -303,7 +310,7 @@
         launcherEl.style.display = "none";
         emulatorWrap.style.display = "block";
         bootOverlay.classList.remove("hidden");
-        bootOverlay.textContent = "A carregar o emulador e a ROM N64...";
+        bootText.textContent = "A carregar o emulador e a ROM N64...";
 
         window.EJS_player = "#game";
         window.EJS_core = "n64";
@@ -313,21 +320,22 @@
         window.EJS_startOnLoaded = true;
         window.EJS_language = "pt-PT";
         window.EJS_onGameStart = () => {
+          clearTimeout(bootTimeout);
           bootOverlay.classList.add("hidden");
           setStatus("");
         };
 
-        const bootTimeout = setTimeout(() => {
+        clearTimeout(bootTimeout);
+        bootTimeout = setTimeout(() => {
           if (!bootOverlay.classList.contains("hidden")) {
-            bootOverlay.innerHTML =
-              "Ainda a inicializar ou com falha no núcleo N64.<br>Se continuar preto, troque <code>Ocarina_of_Time_Europe.z64.xz</code> por <code>.z64</code> ou <code>.zip</code>.";
+            bootText.innerHTML =
+              "Ainda a inicializar ou com falha no núcleo N64.<br>Confirme se o ficheiro no repositório é um <code>.z64</code> válido (não <code>.xz</code>) e abra a consola (F12) para ver o erro.";
           }
-        }, 12000);
-
-        window.addEventListener("error", () => clearTimeout(bootTimeout), { once: true });
+        }, 15000);
 
         await loadEmulatorScript();
       } catch (err) {
+        clearTimeout(bootTimeout);
         starting = false;
         playBtn.disabled = false;
         emulatorWrap.style.display = "none";
