@@ -87,6 +87,10 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
+      /* Enquadramento ajustado para destacar a frente da capa japonesa */
+      object-position: 72% 52%;
+      transform: scale(1.22);
+      transform-origin: 72% 52%;
       display: block;
       user-select: none;
       -webkit-user-drag: none;
@@ -167,9 +171,30 @@
       z-index: 20;
     }
 
+    #boot-overlay {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      text-align: center;
+      background: #000;
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.5;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    #boot-overlay.hidden {
+      display: none;
+    }
+
     #game {
+      position: relative;
       width: 100%;
       height: 100%;
+      z-index: 1;
     }
   </style>
 </head>
@@ -197,6 +222,7 @@
   </main>
 
   <section id="emulator-wrap" aria-label="Emulador">
+    <div id="boot-overlay">A preparar o núcleo N64...</div>
     <div id="game"></div>
   </section>
 
@@ -208,6 +234,7 @@
     const statusEl = document.getElementById("status");
     const launcherEl = document.getElementById("launcher");
     const emulatorWrap = document.getElementById("emulator-wrap");
+    const bootOverlay = document.getElementById("boot-overlay");
 
     function updateTilt(clientX, clientY) {
       const rect = coverCard.getBoundingClientRect();
@@ -273,7 +300,11 @@
       try {
         await checkRomAvailability(ROM_URL);
 
-        setStatus("A carregar o emulador...");
+        launcherEl.style.display = "none";
+        emulatorWrap.style.display = "block";
+        bootOverlay.classList.remove("hidden");
+        bootOverlay.textContent = "A carregar o emulador e a ROM N64...";
+
         window.EJS_player = "#game";
         window.EJS_core = "n64";
         window.EJS_gameName = "The Legend of Zelda - Ocarina of Time";
@@ -281,14 +312,26 @@
         window.EJS_pathtodata = "https://cdn.emulatorjs.org/stable/data/";
         window.EJS_startOnLoaded = true;
         window.EJS_language = "pt-PT";
+        window.EJS_onGameStart = () => {
+          bootOverlay.classList.add("hidden");
+          setStatus("");
+        };
+
+        const bootTimeout = setTimeout(() => {
+          if (!bootOverlay.classList.contains("hidden")) {
+            bootOverlay.innerHTML =
+              "Ainda a inicializar ou com falha no núcleo N64.<br>Se continuar preto, troque <code>Ocarina_of_Time_Europe.z64.xz</code> por <code>.z64</code> ou <code>.zip</code>.";
+          }
+        }, 12000);
+
+        window.addEventListener("error", () => clearTimeout(bootTimeout), { once: true });
 
         await loadEmulatorScript();
-
-        launcherEl.style.display = "none";
-        emulatorWrap.style.display = "block";
       } catch (err) {
         starting = false;
         playBtn.disabled = false;
+        emulatorWrap.style.display = "none";
+        launcherEl.style.display = "grid";
         setStatus(err?.message || "Erro de rede ao carregar o jogo.", true);
       }
     }
