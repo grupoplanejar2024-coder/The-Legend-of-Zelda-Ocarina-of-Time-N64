@@ -87,9 +87,9 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      object-position: 72% 52%;
-      transform: scale(1.22);
-      transform-origin: 72% 52%;
+      object-position: 62% 50%;
+      transform: scale(1.05);
+      transform-origin: 62% 50%;
       display: block;
       user-select: none;
       -webkit-user-drag: none;
@@ -231,8 +231,8 @@
   </section>
 
   <script>
-    // Substitua o ficheiro .xz no repositório por oot.z64 (ou ajuste para o nome/extensão real)
-    const ROM_URL = "./oot.z64";
+    // Alinhado ao ficheiro atual do repo; troque para "./oot.z64" após enviar o .z64 descomprimido
+    const ROM_URL = "./Ocarina_of_Time_Europe.z64.xz";
 
     const coverCard = document.getElementById("coverCard");
     const playBtn = document.getElementById("playBtn");
@@ -329,7 +329,7 @@
         bootTimeout = setTimeout(() => {
           if (!bootOverlay.classList.contains("hidden")) {
             bootText.innerHTML =
-              "Ainda a inicializar ou com falha no núcleo N64.<br>Confirme se o ficheiro no repositório é um <code>.z64</code> válido (não <code>.xz</code>) e abra a consola (F12) para ver o erro.";
+              "Ainda a inicializar ou com falha no núcleo N64.<br>Envie o ficheiro <code>.z64</code> descomprimido (ou <code>.zip</code>) e atualize <code>ROM_URL</code>.";
           }
         }, 15000);
 
