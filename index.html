@@ -1,164 +1,362 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-PT">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#000000">
-  <title>The Legend of Zelda: Ocarina of Time - Controles Otimizados</title>
-
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>The Legend of Zelda: Ocarina of Time — Kubo Touch</title>
   <style>
+    :root {
+      --bg: #090b10;
+      --surface: #121622;
+      --text: #f3f5fa;
+      --muted: #9aa3b8;
+      --accent: #f59e0b;
+      --error: #f87171;
+    }
+
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
-      user-select: none;
-      -webkit-user-select: none;
     }
 
     html, body {
       margin: 0;
+      padding: 0;
       width: 100%;
       height: 100%;
-      background: #000;
-      color: #fff;
-      font-family: system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 50% 25%, #171d2e 0%, var(--bg) 70%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       overflow: hidden;
-      touch-action: none;
     }
 
-    #intro {
-      max-width: 480px;
-      margin: 0 auto;
+    #launcher {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-items: center;
       padding: 24px;
-      text-align: center;
+      z-index: 10;
+    }
+
+    .launcher-inner {
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      min-height: 100vh;
-    }
-
-    #intro img {
+      gap: 18px;
       width: 100%;
-      max-height: 35vh;
-      object-fit: contain;
-      margin-bottom: 20px;
-      border-radius: 8px;
+      max-width: 420px;
     }
 
-    h1 {
-      color: #ffca28;
-      font-size: 24px;
-      margin: 0 0 8px 0;
+    .badge {
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #111;
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
     }
 
-    p {
-      color: #ccc;
-      font-size: 14px;
-      margin-bottom: 24px;
+    .cover-stage {
+      width: min(76vw, 310px);
+      aspect-ratio: 3 / 4;
+      perspective: 1100px;
+      display: grid;
+      place-items: center;
     }
 
-    button {
-      border: 0;
-      border-radius: 12px;
-      padding: 16px;
-      font-size: 18px;
-      font-weight: bold;
-      color: white;
-      background: #159957;
+    .cover-card {
+      position: relative;
       width: 100%;
-      min-height: 52px;
+      height: 100%;
+      border-radius: 18px;
+      overflow: hidden;
+      background: var(--surface);
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.7),
+        0 0 0 1px rgba(255, 255, 255, 0.08);
+      transform-style: preserve-3d;
+      transition: transform 0.16s ease-out, box-shadow 0.25s ease;
       cursor: pointer;
-      touch-action: manipulation;
+      --rx: 0deg;
+      --ry: 0deg;
+      --mx: 50%;
+      --my: 50%;
+      transform: rotateX(var(--rx)) rotateY(var(--ry));
     }
 
-    #game-container {
-      display: none;
+    .cover-card:hover {
+      box-shadow:
+        0 30px 75px rgba(0, 0, 0, 0.82),
+        0 0 0 1px rgba(245, 158, 11, 0.55);
+    }
+
+    .cover-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 62% 50%;
+      transform: scale(1.05);
+      transform-origin: 62% 50%;
+      display: block;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .cover-gloss {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(
+        circle at var(--mx) var(--my),
+        rgba(255, 255, 255, 0.28) 0%,
+        rgba(255, 255, 255, 0.06) 28%,
+        transparent 62%
+      );
+      mix-blend-mode: screen;
+    }
+
+    .title-block {
+      text-align: center;
+    }
+
+    .title-block h1 {
+      margin: 0;
+      font-size: clamp(1.1rem, 4vw, 1.4rem);
+      font-weight: 700;
+    }
+
+    .title-block p {
+      margin: 6px 0 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    #status {
+      min-height: 22px;
+      font-size: 0.86rem;
+      color: var(--muted);
+      text-align: center;
+      max-width: 380px;
+      line-height: 1.45;
+    }
+
+    #status.error {
+      color: var(--error);
+    }
+
+    #emulator-wrap {
       position: fixed;
       inset: 0;
-      width: 100vw;
-      height: 100vh;
-      height: 100dvh;
+      display: none;
       background: #000;
-      overflow: hidden;
+      z-index: 20;
+    }
+
+    #boot-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      background: #000;
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.5;
+      z-index: 2;
+    }
+
+    #boot-overlay.hidden {
+      display: none;
+    }
+
+    #boot-overlay > div {
+      max-width: 520px;
     }
 
     #game {
+      position: relative;
       width: 100%;
       height: 100%;
-    }
-
-    /* Otimizações nos botões virtuais do emulador */
-    .ejs_gamepad {
-      opacity: 0.75 !important;
+      z-index: 1;
     }
   </style>
 </head>
-
 <body>
-  <main id="intro">
-    <img
-      src="n64_zelda_oot.jpg"
-      alt="The Legend of Zelda: Ocarina of Time">
+  <main id="launcher" aria-label="Inicializador do jogo">
+    <div class="launcher-inner">
+      <div class="badge">Kubo Touch</div>
 
-    <h1>The Legend of Zelda: Ocarina of Time</h1>
-    <p>Controles de N64 reajustados para melhor precisão em telas touch.</p>
-    <button id="play">▶ JOGAR AGORA</button>
+      <div class="cover-stage">
+        <div
+          class="cover-card"
+          id="coverCard"
+          role="button"
+          tabindex="0"
+          aria-label="Toque na capa para iniciar The Legend of Zelda: Ocarina of Time"
+        >
+          <img
+            src="./Capa%20Zelda%20N64.jpg"
+            alt="Capa de The Legend of Zelda: Ocarina of Time"
+          />
+          <div class="cover-gloss"></div>
+        </div>
+      </div>
+
+      <div class="title-block">
+        <h1>The Legend of Zelda: Ocarina of Time</h1>
+        <p>Nintendo 64 • Toque na capa para jogar</p>
+      </div>
+
+      <div id="status" role="status" aria-live="polite"></div>
+    </div>
   </main>
 
-  <div id="game-container">
+  <section id="emulator-wrap" aria-label="Emulador">
+    <div id="boot-overlay"><div>A preparar o emulador...</div></div>
     <div id="game"></div>
-  </div>
+  </section>
 
   <script>
-    const playButton = document.getElementById("play");
+    const ROM_CANDIDATES = [
+      "./oot.z64",
+      "./oot.zip",
+      "./Ocarina_of_Time_Europe.z64",
+      "./Ocarina_of_Time_Europe.z64.xz"
+    ];
 
-    const handleStart = (e) => {
-      e.preventDefault();
-      startEmulator();
-    };
+    const CDN_BASES = [
+      "https://cdn.emulatorjs.org/stable/data/",
+      "https://cdn.jsdelivr.net/gh/EmulatorJS/EmulatorJS@main/data/"
+    ];
 
-    playButton.addEventListener("touchstart", handleStart, { once: true, passive: false });
-    playButton.addEventListener("click", handleStart, { once: true });
+    const coverCard = document.getElementById("coverCard");
+    const statusEl = document.getElementById("status");
+    const launcherEl = document.getElementById("launcher");
+    const emulatorWrap = document.getElementById("emulator-wrap");
+    const bootOverlay = document.getElementById("boot-overlay");
+    const bootText = bootOverlay.firstElementChild;
 
-    function startEmulator() {
-      document.getElementById("intro").style.display = "none";
-      document.getElementById("game-container").style.display = "block";
-
-      window.EJS_player = "#game";
-      window.EJS_core = "n64";
-      window.EJS_gameName = "The Legend of Zelda - Ocarina of Time";
-      window.EJS_color = "#159957";
-
-      // Performance e renderização
-      window.EJS_smooth = false;
-      window.EJS_threads = false;
-
-      // Layout touch responsivo
-      window.EJS_startOnLoaded = true;
-      window.EJS_fullscreenOnLoaded = false;
-      window.EJS_browserMode = "mobile";
-      window.EJS_controlScheme = "n64";
-      window.EJS_virtualGamepad = true;
-
-      // Mapeamento otimizado de botões virtuais
-      window.EJS_settings = {
-        virtualGamepadTransparency: 0.7,
-        analogueSensibility: 1.2
-      };
-
-      window.EJS_pathtodata = "https://cdn.emulatorjs.org/stable/data/";
-      window.EJS_gameUrl = "Legend of Zelda, The - Ocarina of Time (Europe).z64";
-
-      const script = document.createElement("script");
-      script.src = "https://cdn.emulatorjs.org/stable/data/loader.js";
-      script.async = true;
-
-      script.onerror = () => {
-        alert("Erro ao carregar o emulador.");
-      };
-
-      document.body.appendChild(script);
+    function updateTilt(clientX, clientY) {
+      const rect = coverCard.getBoundingClientRect();
+      const px = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+      const py = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+      coverCard.style.setProperty("--rx", `${((0.5 - py) * 22).toFixed(2)}deg`);
+      coverCard.style.setProperty("--ry", `${((px - 0.5) * 22).toFixed(2)}deg`);
+      coverCard.style.setProperty("--mx", `${(px * 100).toFixed(1)}%`);
+      coverCard.style.setProperty("--my", `${(py * 100).toFixed(1)}%`);
     }
+
+    function resetTilt() {
+      coverCard.style.setProperty("--rx", "0deg");
+      coverCard.style.setProperty("--ry", "0deg");
+      coverCard.style.setProperty("--mx", "50%");
+      coverCard.style.setProperty("--my", "50%");
+    }
+
+    coverCard.addEventListener("pointermove", (e) => updateTilt(e.clientX, e.clientY));
+    coverCard.addEventListener("pointerleave", resetTilt);
+
+    function setStatus(msg, isError = false) {
+      statusEl.textContent = msg;
+      statusEl.classList.toggle("error", isError);
+    }
+
+    async function resolveRomUrl() {
+      for (const candidate of ROM_CANDIDATES) {
+        try {
+          const res = await fetch(candidate, { method: "HEAD", cache: "no-store" });
+          if (res.ok) return candidate;
+        } catch (_) {}
+      }
+      throw new Error("Nenhuma ROM encontrada no repositório. Envie oot.z64 ou oot.zip para a raiz.");
+    }
+
+    function loadScriptWithFallback(bases, index = 0) {
+      return new Promise((resolve, reject) => {
+        if (window.EJS_player && document.querySelector('script[data-ejs-loader="1"]')) {
+          resolve(bases[index] || bases[0]);
+          return;
+        }
+        const base = bases[index];
+        if (!base) {
+          reject(new Error("Falha ao carregar o EmulatorJS nos CDNs."));
+          return;
+        }
+        const script = document.createElement("script");
+        script.src = `${base}loader.js`;
+        script.async = true;
+        script.dataset.ejsLoader = "1";
+        script.onload = () => resolve(base);
+        script.onerror = () => {
+          script.remove();
+          loadScriptWithFallback(bases, index + 1).then(resolve).catch(reject);
+        };
+        document.body.appendChild(script);
+      });
+    }
+
+    let starting = false;
+    let bootTimeout = null;
+
+    async function launchDirect() {
+      if (starting) return;
+      starting = true;
+      setStatus("A localizar a ROM...");
+
+      try {
+        const romUrl = await resolveRomUrl();
+
+        launcherEl.style.display = "none";
+        emulatorWrap.style.display = "block";
+        bootOverlay.classList.remove("hidden");
+        bootText.textContent = romUrl.endsWith(".xz")
+          ? "A tentar iniciar com .xz (se falhar, envie oot.z64 ou oot.zip)..."
+          : "A carregar o jogo...";
+
+        window.EJS_player = "#game";
+        window.EJS_core = "n64";
+        window.EJS_gameName = "The Legend of Zelda - Ocarina of Time";
+        window.EJS_gameUrl = romUrl;
+        window.EJS_startOnLoaded = true;
+        window.EJS_language = "pt-PT";
+        window.EJS_onGameStart = () => {
+          clearTimeout(bootTimeout);
+          bootOverlay.classList.add("hidden");
+          setStatus("");
+        };
+
+        const chosenBase = await loadScriptWithFallback(CDN_BASES);
+        window.EJS_pathtodata = chosenBase;
+
+        clearTimeout(bootTimeout);
+        bootTimeout = setTimeout(() => {
+          if (!bootOverlay.classList.contains("hidden")) {
+            bootText.innerHTML =
+              "O núcleo N64 não concluiu o arranque.<br>Envie <code>oot.z64</code> (ou <code>oot.zip</code>) para a raiz do repositório.";
+          }
+        }, 15000);
+      } catch (err) {
+        clearTimeout(bootTimeout);
+        starting = false;
+        emulatorWrap.style.display = "none";
+        launcherEl.style.display = "grid";
+        setStatus(err?.message || "Falha ao iniciar o jogo.", true);
+      }
+    }
+
+    coverCard.addEventListener("click", launchDirect);
+    coverCard.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        launchDirect();
+      }
+    });
   </script>
 </body>
 </html>
