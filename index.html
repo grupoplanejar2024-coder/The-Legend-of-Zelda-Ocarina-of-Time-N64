@@ -125,12 +125,7 @@
             window.EJS_startOnLoaded = true;
             window.EJS_language = 'pt-BR';
             window.EJS_pathtodata = 'https://cdn.emulatorjs.org/stable/data/';
-
-            const githubReleaseUrl = 'https://github.com/grupoplanejar2024-coder/The-Legend-of-Zelda-Ocarina-of-Time-N64/releases/download/v1.0/Legend.of.Zelda.The.-.Ocarina.of.Time.U.V1.2.v64';
-
-            // Troque para a URL do seu Cloudflare Worker caso queira evitar proxies públicos:
-            // window.EJS_gameUrl = 'https://zelda-proxy.grupoplanejar2024.workers.dev/';
-            window.EJS_gameUrl = 'https://corsproxy.io/?' + encodeURIComponent(githubReleaseUrl);
+            window.EJS_gameUrl = './Ocarina_of_Time_Europe.z64.xz';
 
             const script = document.createElement('script');
             script.src = 'https://cdn.emulatorjs.org/stable/data/loader.js';
