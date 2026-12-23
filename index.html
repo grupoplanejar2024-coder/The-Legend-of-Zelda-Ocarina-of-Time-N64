@@ -158,12 +158,12 @@
         <div class="badges">
           <span class="badge">NINTENDO 64</span>
           <span class="badge">CORE: N64</span>
-          <span class="badge">EMULATORJS</span>
+          <span class="badge">GITHUB PAGES</span>
         </div>
         <h1 class="title">The Legend of Zelda: Ocarina of Time</h1>
         <button class="btn-play" id="btnPlay" type="button">JOGAR AGORA</button>
         <p class="status" id="statusMsg">
-          Substitui ROM_URL pelo link direto do .v64 hospedado no Netlify (o GitHub Releases costuma bloquear o fetch por CORS).
+          Pronto para iniciar a partir do repositório no GitHub Pages.
         </p>
       </div>
     </section>
@@ -185,9 +185,7 @@
   </main>
 
   <script>
-    // Coloca aqui o URL direto do ficheiro no Netlify (ex.: https://SEU-SITE.netlify.app/Legend.of.Zelda.The.-.Ocarina.of.Time.U.V1.2.v64)
-    const ROM_URL =
-      "https://SEU-SITE.netlify.app/Legend.of.Zelda.The.-.Ocarina.of.Time.U.V1.2.v64";
+    const ROM_URL = "./Legend.of.Zelda.The.-.Ocarina.of.Time.U.V1.2.v64";
 
     const btnPlay = document.getElementById("btnPlay");
     const coverStage = document.getElementById("coverStage");
@@ -196,41 +194,11 @@
 
     let started = false;
 
-    async function checkRomReachable(url) {
-      try {
-        const res = await fetch(url, { method: "HEAD", mode: "cors" });
-        if (res.ok) return true;
-        const getRes = await fetch(url, {
-          method: "GET",
-          headers: { Range: "bytes=0-15" },
-          mode: "cors"
-        });
-        return getRes.ok || getRes.status === 206;
-      } catch (_) {
-        return false;
-      }
-    }
-
-    btnPlay.addEventListener("click", async () => {
+    btnPlay.addEventListener("click", () => {
       if (started) return;
-
-      if (ROM_URL.includes("SEU-SITE.netlify.app")) {
-        statusMsg.textContent =
-          "Atualiza ROM_URL no index.html com o link direto do Netlify antes de iniciar.";
-        return;
-      }
-
       started = true;
-      statusMsg.textContent = "A verificar acesso à ROM e a carregar o EmulatorJS...";
 
-      const reachable = await checkRomReachable(ROM_URL);
-      if (!reachable) {
-        started = false;
-        statusMsg.textContent =
-          "Falha ao aceder à ROM (CORS, 404 ou bloqueio de rede). Confirma o URL no Netlify.";
-        return;
-      }
-
+      statusMsg.textContent = "A carregar o EmulatorJS e a ROM do GitHub Pages...";
       coverStage.style.display = "none";
       gameWrap.classList.add("active");
 
