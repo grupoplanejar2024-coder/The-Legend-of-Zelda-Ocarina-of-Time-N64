@@ -1,62 +1,148 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#000000">
-  <title>Player N64 - Controles Otimizados</title>
-  <style>
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
-    html, body { margin: 0; width: 100%; height: 100%; background: #000; color: #fff; font-family: system-ui, -apple-system, sans-serif; overflow: hidden; }
-    #intro { max-width: 480px; margin: 0 auto; padding: 24px; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; min-height: 100dvh; }
-    h1 { color: #ffca28; font-size: 24px; margin: 0 0 8px; }
-    p { color: #ccc; font-size: 14px; margin: 0 0 24px; }
-    .btn { display: block; border-radius: 12px; padding: 16px; font-size: 18px; font-weight: bold; background: #159957; width: 100%; min-height: 52px; cursor: pointer; touch-action: manipulation; }
-    .btn:focus-within { outline: 3px solid #ffca28; }
-    #rom { position: absolute; opacity: 0; width: 1px; height: 1px; }
-    small { color: #888; margin-top: 16px; }
-    #game-container { display: none; position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; background: #000; overflow: hidden; touch-action: none; }
-    #game { width: 100%; height: 100%; }
-    .ejs_gamepad { opacity: 0.75 !important; }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>The Legend of Zelda: Ocarina of Time - Kubo 3D</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background-color: #121212;
+            color: #ffffff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+        /* Card inicial do jogo */
+        #game-card {
+            width: 90%;
+            max-width: 420px;
+            background: #1e1e1e;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+            text-align: center;
+            padding-bottom: 24px;
+            border: 1px solid #333;
+        }
+        #cover-art {
+            width: 100%;
+            height: 280px;
+            background-color: #000;
+            background-image: url('{4C69E35A-1B32-4E9D-9C97-A5B29C1867DC}.jpg');
+            background-size: contain;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+        .info {
+            padding: 20px;
+        }
+        .badge {
+            display: inline-block;
+            background: #e60012;
+            color: #fff;
+            font-size: 11px;
+            font-weight: bold;
+            padding: 4px 10px;
+            border-radius: 20px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        h1 {
+            font-size: 20px;
+            margin-bottom: 8px;
+        }
+        p {
+            font-size: 13px;
+            color: #aaa;
+            margin-bottom: 20px;
+        }
+        #play-btn {
+            background: linear-gradient(135deg, #00b09b, #96c93d);
+            color: #fff;
+            border: none;
+            padding: 14px 36px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 176, 155, 0.4);
+            transition: transform 0.2s, opacity 0.2s;
+            width: 85%;
+        }
+        #play-btn:active {
+            transform: scale(0.96);
+        }
+        /* Container do emulador em tela cheia */
+        #game-container {
+            display: none;
+            width: 100vw;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: #000;
+            z-index: 999;
+        }
+        #game {
+            width: 100%;
+            height: 100%;
+        }
+    </style>
 </head>
 <body>
-  <main id="intro">
-    <h1>Player N64</h1>
-    <p>Controles ajustados para telas touch. Escolha um jogo salvo no seu aparelho.</p>
-    <label class="btn">
-      ▶ ESCOLHER ARQUIVO E JOGAR
-      <input type="file" id="rom" accept=".z64,.n64,.v64,.zip">
-    </label>
-    <small>O arquivo não é enviado a nenhum servidor. Use apenas jogos que você tem o direito de usar.</small>
-  </main>
 
-  <div id="game-container">
-    <div id="game"></div>
-  </div>
+    <div id="game-card">
+        <div id="cover-art"></div>
+        <div class="info">
+            <span class="badge">Nintendo 64 • Kubo 3D</span>
+            <h1>The Legend of Zelda:<br>Ocarina of Time</h1>
+            <p>Toque no botão abaixo para iniciar o jogo automaticamente.</p>
+            <button id="play-btn" onclick="startGame()">JOGAR AGORA</button>
+        </div>
+    </div>
 
-  <script>
-    document.getElementById("rom").addEventListener("change", (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
+    <div id="game-container">
+        <div id="game"></div>
+    </div>
 
-      document.getElementById("intro").style.display = "none";
-      document.getElementById("game-container").style.display = "block";
+    <script>
+        function startGame() {
+            // Esconde o card e mostra o emulador
+            document.getElementById('game-card').style.display = 'none';
+            document.getElementById('game-container').style.display = 'block';
 
-      window.EJS_player = "#game";
-      window.EJS_core = "n64";
-      window.EJS_gameName = file.name.replace(/\.[^.]+$/, "");
-      window.EJS_gameUrl = URL.createObjectURL(file);
-      window.EJS_color = "#ff9800";
-      window.EJS_threads = false;
-      window.EJS_startOnLoaded = true;
-      window.EJS_pathtodata = "https://cdn.emulatorjs.org/stable/data/";
+            // Configurações do EmulatorJS
+            window.EJS_player = '#game';
+            window.EJS_core = 'n64'; // Core para Nintendo 64
+            window.EJS_gameName = 'Zelda - Ocarina of Time';
+            window.EJS_color = '#00b09b';
+            window.EJS_startOnLoaded = true;
+            window.EJS_language = 'pt-BR';
+            window.EJS_pathtodata = 'https://cdn.emulatorjs.org/stable/data/';
 
-      const script = document.createElement("script");
-      script.src = "https://cdn.emulatorjs.org/stable/data/loader.js";
-      script.onerror = () => alert("Erro ao carregar o emulador.");
-      document.body.appendChild(script);
-    });
-  </script>
+            // Link direto da ROM na sua Release do GitHub
+            // Caso o GitHub Pages bloqueie o download direto (CORS), o proxy abaixo resolve o "Erro de rede":
+            const githubReleaseUrl = 'https://github.com/grupoplanejar2024-coder/The-Legend-of-Zelda-Ocarina-of-Time-N64/releases/download/v1.0/Legend.of.Zelda.The.-.Ocarina.of.Time.U.V1.2.v64';
+            
+            // Se você já configurou seu Cloudflare Worker (zelda-proxy), pode trocar a linha abaixo pela URL do seu worker:
+            // window.EJS_gameUrl = 'https://zelda-proxy.grupoplanejar2024.workers.dev/';
+            window.EJS_gameUrl = 'https://corsproxy.io/?' + encodeURIComponent(githubReleaseUrl);
+
+            // Carrega o script principal do EmulatorJS
+            const script = document.createElement('script');
+            script.src = 'https://cdn.emulatorjs.org/stable/data/loader.js';
+            document.body.appendChild(script);
+        }
+    </script>
 </body>
 </html>
