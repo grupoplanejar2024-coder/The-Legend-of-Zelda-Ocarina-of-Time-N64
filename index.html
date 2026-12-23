@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="pt-PT">
+<html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>The Legend of Zelda: Ocarina of Time — N64 | Kubo 3D</title>
   <style>
     :root {
@@ -158,12 +158,12 @@
         <div class="badges">
           <span class="badge">NINTENDO 64</span>
           <span class="badge">CORE: N64</span>
-          <span class="badge">GITHUB PAGES</span>
+          <span class="badge">KUBO 3D</span>
         </div>
         <h1 class="title">The Legend of Zelda: Ocarina of Time</h1>
         <button class="btn-play" id="btnPlay" type="button">JOGAR AGORA</button>
         <p class="status" id="statusMsg">
-          Pronto para iniciar a partir do repositório no GitHub Pages.
+          Toque em JOGAR AGORA para carregar o emulador e a ROM.
         </p>
       </div>
     </section>
@@ -179,7 +179,7 @@
         target="_blank"
         rel="noopener noreferrer"
       >
-        Ver ROM na Release v1.0
+        Release v1.0
       </a>
     </footer>
   </main>
@@ -198,16 +198,18 @@
       if (started) return;
       started = true;
 
-      statusMsg.textContent = "A carregar o EmulatorJS e a ROM do GitHub Pages...";
+      statusMsg.textContent = "Carregando EmulatorJS e ROM...";
       coverStage.style.display = "none";
       gameWrap.classList.add("active");
 
       window.EJS_player = "#game";
       window.EJS_core = "n64";
       window.EJS_gameName = "The Legend of Zelda - Ocarina of Time";
+      window.EJS_color = "#2ea043";
       window.EJS_pathtodata = "https://cdn.emulatorjs.org/stable/data/";
       window.EJS_gameUrl = ROM_URL;
       window.EJS_startOnLoaded = true;
+      window.EJS_language = "pt-BR";
 
       const loader = document.createElement("script");
       loader.src = "https://cdn.emulatorjs.org/stable/data/loader.js";
