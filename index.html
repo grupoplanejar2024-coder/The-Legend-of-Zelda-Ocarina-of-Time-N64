@@ -88,6 +88,14 @@
       font-size: clamp(18px, 2.8vw, 26px);
     }
 
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      align-items: center;
+    }
+
     .btn-play {
       cursor: pointer;
       border: 0;
@@ -104,6 +112,22 @@
     .btn-play:hover {
       background: var(--accent-hover);
       transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      cursor: pointer;
+      border: 1px solid #3a3a3a;
+      border-radius: 10px;
+      padding: 12px 18px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      background: #262626;
+      transition: background 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      background: #303030;
     }
 
     .status {
@@ -155,13 +179,19 @@
       color: var(--muted);
     }
 
-    .footer-bar a {
+    .footer-bar a,
+    .diag-bar a {
       color: #79c0ff;
       text-decoration: none;
     }
 
-    .footer-bar a:hover {
+    .footer-bar a:hover,
+    .diag-bar a:hover {
       text-decoration: underline;
+    }
+
+    #romFileInput {
+      display: none;
     }
   </style>
 </head>
@@ -175,7 +205,11 @@
           <span class="badge">KUBO 3D</span>
         </div>
         <h1 class="title">The Legend of Zelda: Ocarina of Time</h1>
-        <button class="btn-play" id="btnPlay" type="button">JOGAR AGORA</button>
+        <div class="actions">
+          <button class="btn-play" id="btnPlay" type="button">JOGAR AGORA</button>
+          <label class="btn-secondary" for="romFileInput">Carregar ROM local</label>
+          <input id="romFileInput" type="file" accept=".v64,.z64,.n64,.zip" />
+        </div>
         <p class="status" id="statusMsg">
           Toque em JOGAR AGORA para carregar o emulador e a ROM.
         </p>
@@ -187,8 +221,8 @@
     </section>
 
     <div class="diag-bar" id="diagBar">
-      <span id="diagText">Origem da ROM: Release v1.0 (aguardando início)</span>
-      <a id="directRomLink" href="#" target="_blank" rel="noopener noreferrer">Abrir ROM direto</a>
+      <span id="diagText">Origem da ROM: aguardando início</span>
+      <a id="directRomLink" href="#" target="_blank" rel="noopener noreferrer">Baixar ROM (Release v1.0)</a>
     </div>
 
     <footer class="footer-bar">
@@ -204,54 +238,56 @@
   </main>
 
   <script>
-    // Confirme o nome exato do asset anexado na Release v1.0
-    const RELEASE_ROM_URL =
+    const RELEASE_URL =
       "https://github.com/grupoplanejar2024-coder/The-Legend-of-Zelda-Ocarina-of-Time-N64/releases/download/v1.0/Legend.of.Zelda.The.-.Ocarina.of.Time.U.V1.2.v64";
 
+    // Lista de origens testadas em ordem.
+    // Quando subir a ROM em um host/CDN com CORS liberado, cole a URL no primeiro item abaixo:
+    const ROM_SOURCES = [
+      // "https://SEU-HOST-COM-CORS/Legend.of.Zelda.The.-.Ocarina.of.Time.U.V1.2.v64",
+      RELEASE_URL
+    ];
+
     const btnPlay = document.getElementById("btnPlay");
+    const romFileInput = document.getElementById("romFileInput");
     const coverStage = document.getElementById("coverStage");
     const gameWrap = document.getElementById("gameWrap");
     const statusMsg = document.getElementById("statusMsg");
     const diagText = document.getElementById("diagText");
     const directRomLink = document.getElementById("directRomLink");
 
-    directRomLink.href = RELEASE_ROM_URL;
+    directRomLink.href = RELEASE_URL;
 
     let started = false;
 
-    async function verificarRom(url) {
-      try {
-        const res = await fetch(url, { method: "HEAD", mode: "cors" });
-        return { ok: res.ok, status: res.status, corsBlocked: false };
-      } catch (err) {
-        return { ok: false, status: 0, corsBlocked: true, error: String(err) };
+    async function resolverMelhorRomUrl() {
+      for (const url of ROM_SOURCES) {
+        try {
+          const res = await fetch(url, { method: "HEAD", mode: "cors" });
+          if (res.ok) {
+            return { url, status: "ok" };
+          }
+        } catch (_) {
+          // Segue para o próximo fallback ou retorna a URL para tentativa direta
+        }
       }
+      return { url: ROM_SOURCES[0], status: "cors-warning" };
     }
 
-    btnPlay.addEventListener("click", async () => {
+    function iniciarEmulatorJS(gameUrl, labelOrigem) {
       if (started) return;
       started = true;
 
-      statusMsg.textContent = "Verificando acesso à ROM e carregando EmulatorJS...";
       coverStage.style.display = "none";
       gameWrap.classList.add("active");
-
-      const check = await verificarRom(RELEASE_ROM_URL);
-      if (check.corsBlocked) {
-        diagText.textContent =
-          "Aviso: GitHub Releases pode bloquear fetch por CORS no navegador. Se der Erro de rede, hospede a ROM em origem com CORS liberado.";
-      } else if (!check.ok) {
-        diagText.textContent = `Aviso: HTTP ${check.status} ao acessar a ROM na Release v1.0.`;
-      } else {
-        diagText.textContent = "ROM acessível (HEAD OK). Inicializando núcleo N64...";
-      }
+      diagText.textContent = labelOrigem;
 
       window.EJS_player = "#game";
       window.EJS_core = "n64";
       window.EJS_gameName = "The Legend of Zelda - Ocarina of Time";
       window.EJS_color = "#2ea043";
       window.EJS_pathtodata = "https://cdn.emulatorjs.org/stable/data/";
-      window.EJS_gameUrl = RELEASE_ROM_URL;
+      window.EJS_gameUrl = gameUrl;
       window.EJS_startOnLoaded = true;
       window.EJS_language = "pt-BR";
 
@@ -262,8 +298,31 @@
         gameWrap.classList.remove("active");
         coverStage.style.display = "flex";
         statusMsg.textContent = "Erro ao carregar o loader do EmulatorJS.";
+        diagText.textContent = "Falha ao carregar https://cdn.emulatorjs.org/stable/data/loader.js";
       };
       document.body.appendChild(loader);
+    }
+
+    btnPlay.addEventListener("click", async () => {
+      if (started) return;
+      statusMsg.textContent = "Verificando acesso à ROM...";
+
+      const result = await resolverMelhorRomUrl();
+      if (result.status === "ok") {
+        iniciarEmulatorJS(result.url, "ROM acessível (CORS OK). Inicializando núcleo N64...");
+      } else {
+        iniciarEmulatorJS(
+          result.url,
+          "Aviso: GitHub Releases pode bloquear fetch por CORS. Se der Erro de rede, use 'Carregar ROM local' ou adicione um host com CORS em ROM_SOURCES."
+        );
+      }
+    });
+
+    romFileInput.addEventListener("change", (event) => {
+      const file = event.target.files && event.target.files[0];
+      if (!file || started) return;
+      const blobUrl = URL.createObjectURL(file);
+      iniciarEmulatorJS(blobUrl, `ROM local carregada: ${file.name}`);
     });
   </script>
 </body>
