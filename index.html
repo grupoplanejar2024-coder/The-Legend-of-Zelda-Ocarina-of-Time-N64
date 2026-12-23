@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-PT">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -28,8 +28,18 @@
     .cover {
       width: 100%;
       height: 260px;
-      background: #0b0b0b url("n64_zelda_oot.jpg") center / contain no-repeat;
+      background: #0b0b0b;
       border-bottom: 1px solid #2c2c2c;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
     }
     .content {
       padding: 20px;
@@ -69,6 +79,7 @@
       font-size: 13px;
       color: #fbbf24;
       min-height: 18px;
+      word-break: break-word;
     }
     #game-overlay {
       display: none;
@@ -104,7 +115,13 @@
 </head>
 <body>
   <main class="card">
-    <div class="cover" aria-label="Capa do jogo"></div>
+    <div class="cover">
+      <img
+        src="n64_zelda_oot.jpg"
+        alt="Capa de The Legend of Zelda: Ocarina of Time"
+        onerror="this.style.display='none';"
+      />
+    </div>
     <div class="content">
       <div class="badges">
         <span class="badge">N64</span>
@@ -127,35 +144,35 @@
   </div>
 
   <script>
-    // Troque pela URL do seu proxy CORS (ex.: Cloudflare Worker) se o download direto do GitHub der "Erro de rede"
-    const ROM_URL =
-      "https://github.com/grupoplanejar2024-coder/The-Legend-of-Zelda-Ocarina-of-Time-N64/releases/download/v1.0/Legend.of.Zelda.The.-.Ocarina.of.Time.U.V1.2.v64";
+    const ROM_URL = "https://zelda-proxy.grupoplanejar2024.workers.dev/";
 
     const playBtn = document.getElementById("play-btn");
     const closeBtn = document.getElementById("close-btn");
     const overlay = document.getElementById("game-overlay");
     const statusEl = document.getElementById("status");
 
-    let started = false;
+    let loaderInjected = false;
 
-    async function verificarRom(url) {
+    async function testarProxyRom(url) {
       const resp = await fetch(url, { method: "GET", cache: "no-store" });
       if (!resp.ok) {
-        throw new Error(`HTTP ${resp.status} ao acessar a ROM`);
+        const detalhe = await resp.text().catch(() => "");
+        throw new Error(`HTTP ${resp.status} ${detalhe}`.trim());
       }
-      return resp;
+      const contentType = (resp.headers.get("content-type") || "").toLowerCase();
+      if (contentType.includes("text/html")) {
+        throw new Error("O proxy devolveu HTML em vez do ficheiro da ROM.");
+      }
     }
 
     playBtn.addEventListener("click", async () => {
-      statusEl.textContent = "Verificando acesso à ROM...";
-      overlay.style.display = "flex";
-
-      if (started) return;
-      started = true;
+      statusEl.textContent = "A verificar ROM via Cloudflare Worker...";
 
       try {
-        await verificarRom(ROM_URL);
-        statusEl.textContent = "Carregando núcleo N64...";
+        await testarProxyRom(ROM_URL);
+
+        overlay.style.display = "flex";
+        statusEl.textContent = "A carregar o núcleo N64...";
 
         window.EJS_player = "#game";
         window.EJS_core = "n64";
@@ -165,17 +182,20 @@
         window.EJS_pathtodata = "https://cdn.emulatorjs.org/stable/data/";
         window.EJS_gameUrl = ROM_URL;
 
-        const script = document.createElement("script");
-        script.src = "https://cdn.emulatorjs.org/stable/data/loader.js";
-        script.onerror = () => {
-          statusEl.textContent = "Falha ao carregar o loader do EmulatorJS.";
-        };
-        document.body.appendChild(script);
+        if (!loaderInjected) {
+          loaderInjected = true;
+          const script = document.createElement("script");
+          script.src = "https://cdn.emulatorjs.org/stable/data/loader.js";
+          script.onerror = () => {
+            loaderInjected = false;
+            overlay.style.display = "none";
+            statusEl.textContent = "Falha ao carregar o loader do EmulatorJS.";
+          };
+          document.body.appendChild(script);
+        }
       } catch (err) {
-        started = false;
         overlay.style.display = "none";
-        statusEl.textContent =
-          "Erro de rede/CORS ao buscar a ROM no GitHub Releases. Use um proxy com cabeçalho Access-Control-Allow-Origin: *.";
+        statusEl.textContent = `Erro ao carregar a ROM: ${err.message}`;
         console.error(err);
       }
     });
