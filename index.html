@@ -15,7 +15,7 @@
       --border: #2c2c2c;
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
     }
 
@@ -118,6 +118,7 @@
       width: 100%;
       aspect-ratio: 4 / 3;
       background: #000;
+      position: relative;
     }
 
     .game-wrap.active {
@@ -127,6 +128,19 @@
     #game {
       width: 100%;
       height: 100%;
+    }
+
+    .diag-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 16px;
+      background: #151515;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
     }
 
     .footer-bar {
@@ -172,6 +186,11 @@
       <div id="game"></div>
     </section>
 
+    <div class="diag-bar" id="diagBar">
+      <span id="diagText">Origem da ROM: Release v1.0 (aguardando início)</span>
+      <a id="directRomLink" href="#" target="_blank" rel="noopener noreferrer">Abrir ROM direto</a>
+    </div>
+
     <footer class="footer-bar">
       <span>Kubo 3D · EmulatorJS</span>
       <a
@@ -185,29 +204,54 @@
   </main>
 
   <script>
-    const ROM_URL = "./Legend.of.Zelda.The.-.Ocarina.of.Time.U.V1.2.v64";
+    // Confirme o nome exato do asset anexado na Release v1.0
+    const RELEASE_ROM_URL =
+      "https://github.com/grupoplanejar2024-coder/The-Legend-of-Zelda-Ocarina-of-Time-N64/releases/download/v1.0/Legend.of.Zelda.The.-.Ocarina.of.Time.U.V1.2.v64";
 
     const btnPlay = document.getElementById("btnPlay");
     const coverStage = document.getElementById("coverStage");
     const gameWrap = document.getElementById("gameWrap");
     const statusMsg = document.getElementById("statusMsg");
+    const diagText = document.getElementById("diagText");
+    const directRomLink = document.getElementById("directRomLink");
+
+    directRomLink.href = RELEASE_ROM_URL;
 
     let started = false;
 
-    btnPlay.addEventListener("click", () => {
+    async function verificarRom(url) {
+      try {
+        const res = await fetch(url, { method: "HEAD", mode: "cors" });
+        return { ok: res.ok, status: res.status, corsBlocked: false };
+      } catch (err) {
+        return { ok: false, status: 0, corsBlocked: true, error: String(err) };
+      }
+    }
+
+    btnPlay.addEventListener("click", async () => {
       if (started) return;
       started = true;
 
-      statusMsg.textContent = "Carregando EmulatorJS e ROM...";
+      statusMsg.textContent = "Verificando acesso à ROM e carregando EmulatorJS...";
       coverStage.style.display = "none";
       gameWrap.classList.add("active");
+
+      const check = await verificarRom(RELEASE_ROM_URL);
+      if (check.corsBlocked) {
+        diagText.textContent =
+          "Aviso: GitHub Releases pode bloquear fetch por CORS no navegador. Se der Erro de rede, hospede a ROM em origem com CORS liberado.";
+      } else if (!check.ok) {
+        diagText.textContent = `Aviso: HTTP ${check.status} ao acessar a ROM na Release v1.0.`;
+      } else {
+        diagText.textContent = "ROM acessível (HEAD OK). Inicializando núcleo N64...";
+      }
 
       window.EJS_player = "#game";
       window.EJS_core = "n64";
       window.EJS_gameName = "The Legend of Zelda - Ocarina of Time";
       window.EJS_color = "#2ea043";
       window.EJS_pathtodata = "https://cdn.emulatorjs.org/stable/data/";
-      window.EJS_gameUrl = ROM_URL;
+      window.EJS_gameUrl = RELEASE_ROM_URL;
       window.EJS_startOnLoaded = true;
       window.EJS_language = "pt-BR";
 
