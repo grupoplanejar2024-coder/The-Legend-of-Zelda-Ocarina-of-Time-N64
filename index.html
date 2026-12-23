@@ -1,328 +1,61 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>The Legend of Zelda: Ocarina of Time — N64 | Kubo 3D</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <title>Player N64 - Controles Otimizados</title>
   <style>
-    :root {
-      --bg: #121212;
-      --panel: #1b1b1b;
-      --text: #f5f5f5;
-      --muted: #b5b5b5;
-      --accent: #2ea043;
-      --accent-hover: #3fb950;
-      --border: #2c2c2c;
-    }
-
-    *, *::before, *::after {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background: var(--bg);
-      color: var(--text);
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
-      display: grid;
-      place-items: center;
-      padding: 16px;
-    }
-
-    .card {
-      width: min(960px, 100%);
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      overflow: hidden;
-      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
-    }
-
-    .cover-stage {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 10;
-      background: #000 url("Capa Zelda N64.jpg") center / contain no-repeat;
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      padding: 24px;
-    }
-
-    .cover-overlay {
-      position: relative;
-      z-index: 2;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-      background: rgba(18, 18, 18, 0.88);
-      backdrop-filter: blur(6px);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px 22px;
-      text-align: center;
-    }
-
-    .badges {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      justify-content: center;
-    }
-
-    .badge {
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: #262626;
-      color: #e6edf3;
-      border: 1px solid #3a3a3a;
-    }
-
-    .title {
-      margin: 0;
-      font-size: clamp(18px, 2.8vw, 26px);
-    }
-
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      justify-content: center;
-      align-items: center;
-    }
-
-    .btn-play {
-      cursor: pointer;
-      border: 0;
-      border-radius: 10px;
-      padding: 13px 28px;
-      font-size: 16px;
-      font-weight: 800;
-      letter-spacing: 0.05em;
-      color: #fff;
-      background: var(--accent);
-      transition: background 0.15s ease, transform 0.15s ease;
-    }
-
-    .btn-play:hover {
-      background: var(--accent-hover);
-      transform: translateY(-1px);
-    }
-
-    .btn-secondary {
-      cursor: pointer;
-      border: 1px solid #3a3a3a;
-      border-radius: 10px;
-      padding: 12px 18px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text);
-      background: #262626;
-      transition: background 0.15s ease;
-    }
-
-    .btn-secondary:hover {
-      background: #303030;
-    }
-
-    .status {
-      margin: 0;
-      font-size: 13px;
-      color: var(--muted);
-      max-width: 68ch;
-    }
-
-    .game-wrap {
-      display: none;
-      width: 100%;
-      aspect-ratio: 4 / 3;
-      background: #000;
-      position: relative;
-    }
-
-    .game-wrap.active {
-      display: block;
-    }
-
-    #game {
-      width: 100%;
-      height: 100%;
-    }
-
-    .diag-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 10px 16px;
-      background: #151515;
-      border-top: 1px solid var(--border);
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .footer-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 12px 18px;
-      border-top: 1px solid var(--border);
-      font-size: 13px;
-      color: var(--muted);
-    }
-
-    .footer-bar a,
-    .diag-bar a {
-      color: #79c0ff;
-      text-decoration: none;
-    }
-
-    .footer-bar a:hover,
-    .diag-bar a:hover {
-      text-decoration: underline;
-    }
-
-    #romFileInput {
-      display: none;
-    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+    html, body { margin: 0; width: 100%; height: 100%; background: #000; color: #fff; font-family: system-ui, -apple-system, sans-serif; overflow: hidden; }
+    #intro { max-width: 480px; margin: 0 auto; padding: 24px; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; min-height: 100dvh; }
+    h1 { color: #ffca28; font-size: 24px; margin: 0 0 8px; }
+    p { color: #ccc; font-size: 14px; margin: 0 0 24px; }
+    .btn { display: block; border-radius: 12px; padding: 16px; font-size: 18px; font-weight: bold; background: #159957; width: 100%; min-height: 52px; cursor: pointer; touch-action: manipulation; }
+    .btn:focus-within { outline: 3px solid #ffca28; }
+    #rom { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    small { color: #888; margin-top: 16px; }
+    #game-container { display: none; position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; background: #000; overflow: hidden; touch-action: none; }
+    #game { width: 100%; height: 100%; }
+    .ejs_gamepad { opacity: 0.75 !important; }
   </style>
 </head>
 <body>
-  <main class="card">
-    <section class="cover-stage" id="coverStage">
-      <div class="cover-overlay">
-        <div class="badges">
-          <span class="badge">NINTENDO 64</span>
-          <span class="badge">CORE: N64</span>
-          <span class="badge">KUBO 3D</span>
-        </div>
-        <h1 class="title">The Legend of Zelda: Ocarina of Time</h1>
-        <div class="actions">
-          <button class="btn-play" id="btnPlay" type="button">JOGAR AGORA</button>
-          <label class="btn-secondary" for="romFileInput">Carregar ROM local</label>
-          <input id="romFileInput" type="file" accept=".v64,.z64,.n64,.zip" />
-        </div>
-        <p class="status" id="statusMsg">
-          Toque em JOGAR AGORA para carregar o emulador e a ROM.
-        </p>
-      </div>
-    </section>
-
-    <section class="game-wrap" id="gameWrap">
-      <div id="game"></div>
-    </section>
-
-    <div class="diag-bar" id="diagBar">
-      <span id="diagText">Origem da ROM: aguardando início</span>
-      <a id="directRomLink" href="#" target="_blank" rel="noopener noreferrer">Baixar ROM (Release v1.0)</a>
-    </div>
-
-    <footer class="footer-bar">
-      <span>Kubo 3D · EmulatorJS</span>
-      <a
-        href="https://github.com/grupoplanejar2024-coder/The-Legend-of-Zelda-Ocarina-of-Time-N64/releases/tag/v1.0"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        Release v1.0
-      </a>
-    </footer>
+  <main id="intro">
+    <h1>Player N64</h1>
+    <p>Controles ajustados para telas touch. Escolha um jogo salvo no seu aparelho.</p>
+    <label class="btn">
+      ▶ ESCOLHER ARQUIVO E JOGAR
+      <input type="file" id="rom" accept=".z64,.n64,.v64,.zip">
+    </label>
+    <small>O arquivo não é enviado a nenhum servidor. Use apenas jogos que você tem o direito de usar.</small>
   </main>
 
+  <div id="game-container">
+    <div id="game"></div>
+  </div>
+
   <script>
-    const RELEASE_URL =
-      "https://github.com/grupoplanejar2024-coder/The-Legend-of-Zelda-Ocarina-of-Time-N64/releases/download/v1.0/Legend.of.Zelda.The.-.Ocarina.of.Time.U.V1.2.v64";
+    document.getElementById("rom").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
 
-    // Lista de origens testadas em ordem.
-    // Quando subir a ROM em um host/CDN com CORS liberado, cole a URL no primeiro item abaixo:
-    const ROM_SOURCES = [
-      // "https://SEU-HOST-COM-CORS/Legend.of.Zelda.The.-.Ocarina.of.Time.U.V1.2.v64",
-      RELEASE_URL
-    ];
-
-    const btnPlay = document.getElementById("btnPlay");
-    const romFileInput = document.getElementById("romFileInput");
-    const coverStage = document.getElementById("coverStage");
-    const gameWrap = document.getElementById("gameWrap");
-    const statusMsg = document.getElementById("statusMsg");
-    const diagText = document.getElementById("diagText");
-    const directRomLink = document.getElementById("directRomLink");
-
-    directRomLink.href = RELEASE_URL;
-
-    let started = false;
-
-    async function resolverMelhorRomUrl() {
-      for (const url of ROM_SOURCES) {
-        try {
-          const res = await fetch(url, { method: "HEAD", mode: "cors" });
-          if (res.ok) {
-            return { url, status: "ok" };
-          }
-        } catch (_) {
-          // Segue para o próximo fallback ou retorna a URL para tentativa direta
-        }
-      }
-      return { url: ROM_SOURCES[0], status: "cors-warning" };
-    }
-
-    function iniciarEmulatorJS(gameUrl, labelOrigem) {
-      if (started) return;
-      started = true;
-
-      coverStage.style.display = "none";
-      gameWrap.classList.add("active");
-      diagText.textContent = labelOrigem;
+      document.getElementById("intro").style.display = "none";
+      document.getElementById("game-container").style.display = "block";
 
       window.EJS_player = "#game";
       window.EJS_core = "n64";
-      window.EJS_gameName = "The Legend of Zelda - Ocarina of Time";
-      window.EJS_color = "#2ea043";
-      window.EJS_pathtodata = "https://cdn.emulatorjs.org/stable/data/";
-      window.EJS_gameUrl = gameUrl;
+      window.EJS_gameName = file.name.replace(/\.[^.]+$/, "");
+      window.EJS_gameUrl = URL.createObjectURL(file);
+      window.EJS_color = "#ff9800";
+      window.EJS_threads = false;
       window.EJS_startOnLoaded = true;
-      window.EJS_language = "pt-BR";
+      window.EJS_pathtodata = "https://cdn.emulatorjs.org/stable/data/";
 
-      const loader = document.createElement("script");
-      loader.src = "https://cdn.emulatorjs.org/stable/data/loader.js";
-      loader.onerror = () => {
-        started = false;
-        gameWrap.classList.remove("active");
-        coverStage.style.display = "flex";
-        statusMsg.textContent = "Erro ao carregar o loader do EmulatorJS.";
-        diagText.textContent = "Falha ao carregar https://cdn.emulatorjs.org/stable/data/loader.js";
-      };
-      document.body.appendChild(loader);
-    }
-
-    btnPlay.addEventListener("click", async () => {
-      if (started) return;
-      statusMsg.textContent = "Verificando acesso à ROM...";
-
-      const result = await resolverMelhorRomUrl();
-      if (result.status === "ok") {
-        iniciarEmulatorJS(result.url, "ROM acessível (CORS OK). Inicializando núcleo N64...");
-      } else {
-        iniciarEmulatorJS(
-          result.url,
-          "Aviso: GitHub Releases pode bloquear fetch por CORS. Se der Erro de rede, use 'Carregar ROM local' ou adicione um host com CORS em ROM_SOURCES."
-        );
-      }
-    });
-
-    romFileInput.addEventListener("change", (event) => {
-      const file = event.target.files && event.target.files[0];
-      if (!file || started) return;
-      const blobUrl = URL.createObjectURL(file);
-      iniciarEmulatorJS(blobUrl, `ROM local carregada: ${file.name}`);
+      const script = document.createElement("script");
+      script.src = "https://cdn.emulatorjs.org/stable/data/loader.js";
+      script.onerror = () => alert("Erro ao carregar o emulador.");
+      document.body.appendChild(script);
     });
   </script>
 </body>
