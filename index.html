@@ -76,6 +76,7 @@
       font-size: 13px;
       color: #ff6b6b;
       display: none;
+      word-break: break-word;
     }
 
     #game-container {
@@ -103,7 +104,7 @@
 <body>
   <main id="intro">
     <img
-      src="n64_zelda_oot.jpg"
+      src="n64_zeldaoot_label.jpg"
       alt="The Legend of Zelda: Ocarina of Time"
       onerror="this.style.display='none';">
 
@@ -121,8 +122,8 @@
     const playButton = document.getElementById("play");
     const statusMsg = document.getElementById("status-msg");
 
-    // Nome exato do arquivo da ROM no seu repositório
-    const ROM_FILE = "Legend of Zelda, The - Ocarina of Time (USA).z64";
+    // Cole aqui a URL direta do asset da Release (ex.: https://github.com/grupoplanejar2024-coder/The-Legend-of-Zelda-Ocarina-of-Time-N64/releases/download/<TAG>/<ARQUIVO>)
+    const ROM_URL = "COLE_AQUI_A_URL_DO_ASSET_DA_RELEASE";
 
     const showError = (msg) => {
       statusMsg.textContent = msg;
@@ -145,18 +146,22 @@
     playButton.addEventListener("click", handleStart);
 
     async function startEmulator() {
-      const romUrl = encodeURI(ROM_FILE);
+      if (!ROM_URL || ROM_URL.startsWith("COLE_AQUI")) {
+        showError("Configure ROM_URL com o link direto do arquivo na Release.");
+        return;
+      }
 
-      // Verifica se a ROM existe e está acessível antes de iniciar o emulador
+      const encodedUrl = encodeURI(ROM_URL);
+
+      // Tenta checar acessibilidade (se o host bloquear HEAD ou CORS, deixa o EmulatorJS tentar)
       try {
-        const res = await fetch(romUrl, { method: "HEAD" });
-        if (!res.ok) {
-          showError(`Arquivo da ROM não encontrado (${res.status}): "${ROM_FILE}". Verifique o nome exato no repositório.`);
+        const res = await fetch(encodedUrl, { method: "HEAD" });
+        if (res.status === 404) {
+          showError("Arquivo da ROM não encontrado (404) na Release.");
           return;
         }
-      } catch (err) {
-        showError("Erro de rede ao tentar acessar a ROM. Verifique se está rodando no GitHub Pages (HTTP/HTTPS) e não abrindo o arquivo localmente.");
-        return;
+      } catch (_) {
+        // Ignora bloqueio de CORS no HEAD e prossegue para o loader
       }
 
       document.getElementById("intro").style.display = "none";
@@ -167,32 +172,29 @@
       window.EJS_gameName = "The Legend of Zelda: Ocarina of Time";
       window.EJS_color = "#159957";
 
-      // Performance e renderização
       window.EJS_smooth = false;
       window.EJS_threads = false;
 
-      // Layout touch responsivo
       window.EJS_startOnLoaded = true;
       window.EJS_fullscreenOnLoaded = false;
       window.EJS_browserMode = "mobile";
       window.EJS_controlScheme = "n64";
       window.EJS_virtualGamepad = true;
 
-      // Mapeamento otimizado de botões virtuais
       window.EJS_settings = {
         virtualGamepadTransparency: 0.7,
         analogueSensibility: 1.2
       };
 
       window.EJS_pathtodata = "https://cdn.emulatorjs.org/stable/data/";
-      window.EJS_gameUrl = romUrl;
+      window.EJS_gameUrl = encodedUrl;
 
       const script = document.createElement("script");
       script.src = "https://cdn.emulatorjs.org/stable/data/loader.js";
       script.async = true;
 
       script.onerror = () => {
-        showError("Erro de rede ao carregar o emulador (cdn.emulatorjs.org). Verifique sua conexão ou bloqueador de anúncios.");
+        showError("Erro de rede ao carregar o emulador (cdn.emulatorjs.org).");
       };
 
       document.body.appendChild(script);
