@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-PT">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#000000">
-  <title>Zelda: Ocarina of Time - Controles Otimizados</title>
+  <title>Zelda: Ocarina of Time - Controlos Otimizados</title>
 
   <style>
     * {
@@ -57,7 +57,7 @@
       margin-bottom: 24px;
     }
 
-    button {
+    button, .file-btn {
       border: 0;
       border-radius: 12px;
       padding: 16px;
@@ -69,6 +69,19 @@
       min-height: 52px;
       cursor: pointer;
       touch-action: manipulation;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .file-btn {
+      margin-top: 12px;
+      background: #2c353d;
+      font-size: 15px;
+    }
+
+    #rom-file {
+      display: none;
     }
 
     #status-msg {
@@ -77,6 +90,7 @@
       color: #ff6b6b;
       display: none;
       word-break: break-word;
+      line-height: 1.4;
     }
 
     #game-container {
@@ -109,8 +123,15 @@
       onerror="this.style.display='none';">
 
     <h1>The Legend of Zelda: Ocarina of Time</h1>
-    <p>Controles de N64 reajustados para melhor precisão em telas touch.</p>
+    <p>Controlos de N64 reajustados para melhor precisão em ecrãs táteis.</p>
+
     <button id="play" type="button">▶ JOGAR AGORA</button>
+
+    <label class="file-btn" for="rom-file">
+      Carregar ROM local (.v64 / .z64 / .n64)
+    </label>
+    <input id="rom-file" type="file" accept=".v64,.z64,.n64,.zip,.7z">
+
     <div id="status-msg"></div>
   </main>
 
@@ -120,12 +141,14 @@
 
   <script>
     const playButton = document.getElementById("play");
+    const romFileInput = document.getElementById("rom-file");
     const statusMsg = document.getElementById("status-msg");
 
     const ROM_URL = "https://github.com/grupoplanejar2024-coder/The-Legend-of-Zelda-Ocarina-of-Time-N64/releases/download/v1.0/Legend.of.Zelda.The.-.Ocarina.of.Time.U.V1.2.v64";
 
     let isStarting = false;
     let loaderInjected = false;
+    let localRomObjectUrl = null;
 
     const showError = (msg) => {
       isStarting = false;
@@ -137,34 +160,13 @@
       playButton.textContent = "▶ TENTAR NOVAMENTE";
     };
 
-    const handleStart = (e) => {
-      if (e) e.preventDefault();
-      if (isStarting) return;
-      isStarting = true;
-
-      playButton.disabled = true;
-      playButton.textContent = "Carregando...";
-      statusMsg.style.display = "none";
-      startEmulator();
-    };
-
-    playButton.addEventListener("click", handleStart);
-
-    async function startEmulator() {
-      if (!ROM_URL || ROM_URL.startsWith("COLE_AQUI")) {
-        showError("Configure ROM_URL com o link direto do arquivo na Release.");
-        return;
-      }
-
-      const encodedUrl = encodeURI(ROM_URL);
-
-      // Evita HEAD bloqueado por CORS/redirect; apenas avisa se o EmulatorJS falhar
+    const launchEmulatorWithSource = (gameUrl, gameName) => {
       document.getElementById("intro").style.display = "none";
       document.getElementById("game-container").style.display = "block";
 
       window.EJS_player = "#game";
       window.EJS_core = "n64";
-      window.EJS_gameName = "The Legend of Zelda: Ocarina of Time";
+      window.EJS_gameName = gameName || "The Legend of Zelda: Ocarina of Time";
       window.EJS_color = "#159957";
 
       window.EJS_smooth = false;
@@ -182,9 +184,12 @@
       };
 
       window.EJS_pathtodata = "https://cdn.emulatorjs.org/stable/data/";
-      window.EJS_gameUrl = encodedUrl;
+      window.EJS_gameUrl = gameUrl;
 
-      if (loaderInjected) return;
+      if (loaderInjected) {
+        window.location.reload();
+        return;
+      }
       loaderInjected = true;
 
       const script = document.createElement("script");
@@ -197,7 +202,43 @@
       };
 
       document.body.appendChild(script);
-    }
+    };
+
+    const handleStart = (e) => {
+      if (e) e.preventDefault();
+      if (isStarting) return;
+      isStarting = true;
+
+      playButton.disabled = true;
+      playButton.textContent = "A carregar...";
+      statusMsg.style.display = "none";
+
+      if (!ROM_URL || ROM_URL.startsWith("COLE_AQUI")) {
+        showError("Configure ROM_URL com o link direto do ficheiro na Release.");
+        return;
+      }
+
+      launchEmulatorWithSource(encodeURI(ROM_URL), "The Legend of Zelda: Ocarina of Time");
+    };
+
+    playButton.addEventListener("click", handleStart);
+
+    romFileInput.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      if (localRomObjectUrl) {
+        URL.revokeObjectURL(localRomObjectUrl);
+      }
+      localRomObjectUrl = URL.createObjectURL(file);
+
+      statusMsg.style.display = "none";
+      isStarting = true;
+      playButton.disabled = true;
+      playButton.textContent = "A carregar...";
+
+      launchEmulatorWithSource(localRomObjectUrl, file.name);
+    });
   </script>
 </body>
 </html>
