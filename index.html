@@ -1,208 +1,224 @@
 <!DOCTYPE html>
-<html lang="pt-PT">
+<html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>The Legend of Zelda: Ocarina of Time (N64)</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      background: #121212;
-      color: #f5f5f5;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-    .card {
-      width: 100%;
-      max-width: 420px;
-      background: #1b1b1b;
-      border: 1px solid #2c2c2c;
-      border-radius: 16px;
-      overflow: hidden;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
-    }
-    .cover {
-      width: 100%;
-      height: 260px;
-      background: #0b0b0b;
-      border-bottom: 1px solid #2c2c2c;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-    }
-    .cover img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      display: block;
-    }
-    .content {
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .badges {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .badge {
-      font-size: 12px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: #262626;
-      color: #d4d4d4;
-      border: 1px solid #383838;
-    }
-    h1 { font-size: 20px; line-height: 1.25; }
-    p { font-size: 14px; color: #b8b8b8; line-height: 1.45; }
-    .btn {
-      margin-top: 6px;
-      width: 100%;
-      padding: 14px 18px;
-      border: 0;
-      border-radius: 12px;
-      background: #22c55e;
-      color: #08130b;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .btn:hover { background: #16a34a; }
-    .status {
-      font-size: 13px;
-      color: #fbbf24;
-      min-height: 18px;
-      word-break: break-word;
-    }
-    #game-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: #000;
-      z-index: 9999;
-      flex-direction: column;
-    }
-    #game-topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 8px 14px;
-      background: #141414;
-      border-bottom: 1px solid #2a2a2a;
-      font-size: 14px;
-    }
-    #close-btn {
-      background: #ef4444;
-      color: #fff;
-      border: 0;
-      border-radius: 8px;
-      padding: 6px 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    #game {
-      width: 100%;
-      flex: 1;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zelda: Ocarina of Time (CZLE) - ROM Header & String Viewer</title>
+    <style>
+        :root {
+            --bg-color: #0d1117;
+            --card-bg: #161b22;
+            --border-color: #30363d;
+            --text-main: #c9d1d9;
+            --text-muted: #8b949e;
+            --accent: #3fb950;
+            --gold: #d29922;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 2rem;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+        }
+
+        header {
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        h1 {
+            margin: 0;
+            color: var(--gold);
+            font-size: 1.8rem;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-top: 0.25rem;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 1rem;
+        }
+
+        .card-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            letter-spacing: 0.05em;
+        }
+
+        .card-value {
+            font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+            font-size: 1rem;
+            color: var(--accent);
+            margin-top: 0.25rem;
+            word-break: break-all;
+        }
+
+        .section-title {
+            font-size: 1.2rem;
+            margin-bottom: 0.75rem;
+            border-left: 3px solid var(--gold);
+            padding-left: 0.5rem;
+        }
+
+        .strings-list {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 1rem;
+            margin-bottom: 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .badge {
+            background-color: #21262d;
+            border: 1px solid var(--border-color);
+            color: #58a6ff;
+            padding: 0.25rem 0.6rem;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 0.85rem;
+        }
+
+        .viewer-box {
+            background-color: #010409;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 1rem;
+        }
+
+        .search-bar {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 0.5rem;
+            margin-bottom: 1rem;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            color: var(--text-main);
+            font-family: monospace;
+        }
+
+        pre {
+            margin: 0;
+            max-height: 400px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-break: break-all;
+            font-family: "SFMono-Regular", Consolas, monospace;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        footer {
+            margin-top: 2rem;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-align: center;
+        }
+    </style>
 </head>
 <body>
-  <main class="card">
-    <div class="cover">
-      <img
-        src="n64_zelda_oot.jpg"
-        alt="Capa de The Legend of Zelda: Ocarina of Time"
-        onerror="this.style.display='none';"
-      />
+
+<div class="container">
+    <header>
+        <h1>The Legend of Zelda: Ocarina of Time — Análise de Dados</h1>
+        <div class="subtitle">Extração de cabeçalho e strings legíveis (ASCII Dump) para documentação no GitHub</div>
+    </header>
+
+    <div class="grid">
+        <div class="card">
+            <div class="card-label">Título no Cabeçalho</div>
+            <div class="card-value">THE LEGEND OF ZELDA</div>
+        </div>
+        <div class="card">
+            <div class="card-label">ID do Cartucho</div>
+            <div class="card-value">CZLE (NTSC-U)</div>
+        </div>
+        <div class="card">
+            <div class="card-label">Build / Compilação</div>
+            <div class="card-value">zelda@srd44</div>
+        </div>
+        <div class="card">
+            <div class="card-label">Data da Build</div>
+            <div class="card-value">98-10-26 10:58:45</div>
+        </div>
     </div>
-    <div class="content">
-      <div class="badges">
-        <span class="badge">N64</span>
-        <span class="badge">NTSC-U (CZLE)</span>
-        <span class="badge">EmulatorJS</span>
-      </div>
-      <h1>The Legend of Zelda: Ocarina of Time</h1>
-      <p>Toque abaixo para iniciar o emulador no navegador.</p>
-      <button id="play-btn" class="btn" type="button">JOGAR AGORA</button>
-      <div id="status" class="status"></div>
+
+    <div class="section-title">Strings de Sistema e Debug Identificadas</div>
+    <div class="strings-list">
+        <span class="badge">boot</span>
+        <span class="badge">idle</span>
+        <span class="badge">main</span>
+        <span class="badge">kanji</span>
+        <span class="badge">link_animetion</span>
+        <span class="badge">../z_std_dma.c</span>
+        <span class="badge">../z_locale.c</span>
+        <span class="badge">dmamgr</span>
+        <span class="badge">OCARINA</span>
+        <span class="badge">LEGEND</span>
+        <span class="badge">ROM_F</span>
+        <span class="badge">[Creator:%s] [Date:%s]</span>
+        <span class="badge">I LOVE YOU</span>
+        <span class="badge">*** HungUp in thread %d ***</span>
+        <span class="badge">*** Reset ***</span>
     </div>
-  </main>
 
-  <div id="game-overlay">
-    <div id="game-topbar">
-      <span>Ocarina of Time (N64)</span>
-      <button id="close-btn" type="button">Fechar</button>
+    <div class="section-title">Visualizador do Dump (Amostra)</div>
+    <div class="viewer-box">
+        <input type="text" id="filterInput" class="search-bar" placeholder="Filtrar texto no dump (ex: zelda, dmamgr, error)...">
+        <pre id="dumpContent">THE LEGEND OF ZELDA  CZLE $*+O 5)(8 8 $c 5)64 KP$&lt; iX$&lt; jX%%) ]X4! @`%$ `(%%J  %X@ &lt;TU/7 y$r# cDRf s`]Kq~ {ugd bHkm pC_l  5M~fP %%5{ r^A4 ;={. MjK6 '9eX&lt; .b0% *b0%k| `(%' $Bep &amp;1}@' $Bt0 @ %&lt; 0%&amp;1  '9b H"!k  %P@ `(%$ `(%$ `(%$ )c@$ 9c@$ 'Z$@ @@%&lt; aX$1 %)c\ Jc8$ %)c8 :cD$ @P%&lt; 'Zc` "c@$ 'Zc` *c&lt;&lt; 1c&lt;$ H%-! P#%+ %)$0&lt; #cT&lt; *cX&lt; +cX&lt; H!%)  0%$  %0N !P$&lt; a@&amp;1 !H&amp;1) *H%@ !P&amp;&lt; H!%) H!%) )c@$ 8%0N )X!$ %Jc` %Jc@ HP$&lt; *H%$ !H$@ 8%Q@ @ %&lt; @$Bd 4$cd  e &lt; jX%@ 8%0N  eL$ %)c8  (%&lt; 4cH  %)4c JmklJ boot idle main kanji link_animetion ../z_std_dma.c ../z_std_dma.c ../z_std_dma.c ../z_std_dma.c ../z_std_dma.c dmamgr ../z_locale.c OCARINA %08x %08x LEGEND %08x %08x ROM_F  [Creator:%s] [Date:%s] I LOVE YOU %08x head=%08x tail=%08x last=%08x used=%08x free=%08x [%s] (null) %s %d: range error %s(%f) &lt; %s(%f) &lt; %s(%f) *** HungUp in thread %d, [%s:%d] *** *** Reset *** Reset          zelda@srd44 98-10-26 10:58:45</pre>
     </div>
-    <div id="game"></div>
-  </div>
 
-  <script>
-    const ROM_URL = "https://zelda-proxy.grupoplanejar2024.workers.dev/";
+    <footer>
+        Página gerada para visualização de metadados e análise técnica de strings.
+    </footer>
+</div>
 
-    const playBtn = document.getElementById("play-btn");
-    const closeBtn = document.getElementById("close-btn");
-    const overlay = document.getElementById("game-overlay");
-    const statusEl = document.getElementById("status");
+<script>
+    const filterInput = document.getElementById('filterInput');
+    const dumpContent = document.getElementById('dumpContent');
+    const originalText = dumpContent.textContent;
 
-    let loaderInjected = false;
-
-    async function testarProxyRom(url) {
-      const resp = await fetch(url, { method: "GET", cache: "no-store" });
-      if (!resp.ok) {
-        const detalhe = await resp.text().catch(() => "");
-        throw new Error(`HTTP ${resp.status} ${detalhe}`.trim());
-      }
-      const contentType = (resp.headers.get("content-type") || "").toLowerCase();
-      if (contentType.includes("text/html")) {
-        throw new Error("O proxy devolveu HTML em vez do ficheiro da ROM.");
-      }
-    }
-
-    playBtn.addEventListener("click", async () => {
-      statusEl.textContent = "A verificar ROM via Cloudflare Worker...";
-
-      try {
-        await testarProxyRom(ROM_URL);
-
-        overlay.style.display = "flex";
-        statusEl.textContent = "A carregar o núcleo N64...";
-
-        window.EJS_player = "#game";
-        window.EJS_core = "n64";
-        window.EJS_gameName = "The Legend of Zelda - Ocarina of Time";
-        window.EJS_color = "#22c55e";
-        window.EJS_startOnLoaded = true;
-        window.EJS_pathtodata = "https://cdn.emulatorjs.org/stable/data/";
-        window.EJS_gameUrl = ROM_URL;
-
-        if (!loaderInjected) {
-          loaderInjected = true;
-          const script = document.createElement("script");
-          script.src = "https://cdn.emulatorjs.org/stable/data/loader.js";
-          script.onerror = () => {
-            loaderInjected = false;
-            overlay.style.display = "none";
-            statusEl.textContent = "Falha ao carregar o loader do EmulatorJS.";
-          };
-          document.body.appendChild(script);
+    filterInput.addEventListener('input', (e) => {
+        const query = e.target.value.trim();
+        if (!query) {
+            dumpContent.textContent = originalText;
+            return;
         }
-      } catch (err) {
-        overlay.style.display = "none";
-        statusEl.textContent = `Erro ao carregar a ROM: ${err.message}`;
-        console.error(err);
-      }
-    });
 
-    closeBtn.addEventListener("click", () => {
-      overlay.style.display = "none";
+        const regex = new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+        dumpContent.innerHTML = originalText
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(regex, '<mark style="background:#d29922;color:#000;padding:0 2px;border-radius:2px;">$1</mark>');
     });
-  </script>
+</script>
+
 </body>
 </html>
